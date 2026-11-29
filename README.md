@@ -23,23 +23,3 @@ python manage.py runserver
 ```
 
 Additional configuration is documented in [`.env.example`](.env.example). Do not commit a real `.env` file or Asterisk credentials.
-
-## Upload to GitHub
-
-1. Create a new empty repository on GitHub. Do not initialize it with a README, `.gitignore`, or license.
-2. From this folder, initialize and commit the project:
-
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Initial commit"
-   ```
-
-3. Connect the GitHub repository and push (replace the URL):
-
-   ```bash
-   git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-   git push -u origin main
-   ```
-
-GitHub will ask you to sign in or use a personal access token when needed. Keep the repository private unless you have confirmed no private infrastructure details should be public.

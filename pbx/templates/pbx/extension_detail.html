@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if is_client_view %}My Phone Service{% else %}Extension {{ extension.extension_number }}{% endif %} | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/extension_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;">
+            <h1>{% if is_client_view %}My Phone Service{% else %}Extension Details{% endif %}</h1>
+        </div>
+        {% if is_client_view %}
+            <a href="{% url 'logout' %}">Log out</a>
+        {% else %}
+            <div class="header-actions"><a href="{% url 'extension_list' %}">← Extensions</a><a href="{% url 'dashboard' %}">Dashboard</a></div>
+        {% endif %}
+    </header>
+
+    <main class="page-content">
+        <section class="summary-card">
+            <div>
+                <p class="eyebrow">{% if is_client_view %}YOUR ASSIGNED EXTENSION{% else %}PJSIP EXTENSION{% endif %}</p>
+                <div class="number-row"><h2>{{ extension.extension_number }}</h2><span class="status {% if extension.is_active %}active{% else %}inactive{% endif %}">{% if extension.is_active %}Active{% else %}Inactive{% endif %}</span></div>
+                <h3>{{ extension.display_name }}</h3>
+                <p class="department">{{ extension.department|default:"Unassigned department" }}</p>
+            </div>
+            {% if not is_client_view %}<a class="primary-action" href="{% url 'extension_edit' extension.pk %}">Edit extension</a>{% endif %}
+        </section>
+
+        <section class="details-grid">
+            <article class="card"><p class="label">DEPARTMENT</p><strong>{{ extension.department|default:"Unassigned" }}</strong></article>
+            <article class="card"><p class="label">SERVICE STATUS</p><strong>{% if extension.is_active %}Available{% else %}Disabled{% endif %}</strong></article>
+            {% if not is_client_view %}<article class="card"><p class="label">PHONE REGISTRATION</p><strong class="registration {{ registration_label|lower|cut:' ' }}">{{ registration_label }}</strong><span>{{ registration_hint }}</span></article>{% endif %}
+            <article class="card"><p class="label">LAST UPDATED</p><strong>{{ extension.updated_at|date:"M j, Y" }}</strong><span>{{ extension.updated_at|date:"H:i" }}</span></article>
+        </section>
+
+        <section class="stats-grid" aria-label="Call statistics">
+            <article><p>Total calls</p><strong>{{ total_calls }}</strong></article>
+            <article><p>Incoming</p><strong>{{ inbound_calls }}</strong></article>
+            <article><p>Outgoing</p><strong>{{ outbound_calls }}</strong></article>
+            <article><p>Answered</p><strong>{{ answered_calls }}</strong></article>
+            <article><p>Total talk time</p><strong>{{ total_duration }}</strong></article>
+            <article><p>Last call</p><strong>{% if last_call and last_call.calldate %}{{ last_call.calldate|date:"M j, H:i" }}{% else %}No calls yet{% endif %}</strong></article>
+        </section>
+
+        <section class="card call-history">
+            <div class="section-heading"><div><h2>Call history</h2><p>{% if is_client_view %}Your 10 most recent calls.{% else %}The latest 25 calls to or from this extension.{% endif %}</p></div>{% if is_client_view %}<a href="{% url 'client_call_history' %}">Show all call details</a>{% else %}<a href="{% url 'call_history' %}?source={{ extension.extension_number }}">Open full call history</a>{% endif %}</div>
+            {% if recent_calls %}
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Time</th><th>Direction</th><th>From</th><th>To</th><th>Status</th><th>Duration</th></tr></thead>
+                    <tbody>{% for call in recent_calls %}
+                        <tr>
+                            <td>{{ call.calldate|date:"M j, Y · H:i" }}</td>
+                            <td>{% if call.dst == extension.extension_number %}Incoming{% else %}Outgoing{% endif %}</td>
+                            <td>{{ call.src|default:"—" }}</td><td>{{ call.dst|default:"—" }}</td>
+                            <td><span class="call-status {{ call.disposition|lower|cut:' ' }}">{{ call.disposition|default:"Unknown" }}</span></td>
+                            <td>{{ call.billsec }} sec</td>
+                        </tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}
+                <p class="empty-state">No call records are available for this extension yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

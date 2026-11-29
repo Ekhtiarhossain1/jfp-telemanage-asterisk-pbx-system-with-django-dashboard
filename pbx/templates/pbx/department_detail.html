@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ department.name }} | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/department_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar">
+        <div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>Department Details</h1></div>
+        <div class="header-actions"><a href="{% url 'department_list' %}">← Departments</a><a href="{% url 'dashboard' %}">Dashboard</a></div>
+    </header>
+    <main class="page-content">
+        <section class="summary-card">
+            <div><p class="eyebrow">DEPARTMENT</p><h2>{{ department.name }}</h2><p>{{ department.extension_prefix|default:"No extension range set" }} extension range</p></div>
+            <a class="primary-action" href="{% url 'department_edit' department.pk %}">Edit department</a>
+        </section>
+
+        <section class="stats-grid" aria-label="Department statistics">
+            <article><p>Queue name</p><strong>{{ queue_name }}</strong></article>
+            <article><p>Assigned extensions</p><strong>{{ extensions|length }}</strong></article>
+            <article><p>Active queue agents</p><strong>{{ active_extension_count }}</strong></article>
+            <article><p>Registered agents</p><strong>{% if asterisk_available %}{{ registered_agent_count }}{% else %}—{% endif %}</strong></article>
+            <article><p>Department calls</p><strong>{{ call_count }}</strong></article>
+            <article><p>Answered calls</p><strong>{{ answered_call_count }}</strong></article>
+        </section>
+
+        <section class="card">
+            <div class="section-heading"><div><h2>Queue and agents</h2><p><code>{{ queue_name }}</code> uses the generated <strong>ringall</strong> queue strategy.</p></div><span class="queue-status {% if asterisk_available %}available{% endif %}">{% if asterisk_available %}PBX status available{% else %}PBX status unavailable{% endif %}</span></div>
+            {% if extensions %}
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Extension</th><th>Name</th><th>Queue membership</th><th>Phone registration</th></tr></thead>
+                    <tbody>{% for extension in extensions %}
+                        <tr>
+                            <td><a href="{% url 'extension_detail' extension.pk %}">{{ extension.extension_number }}</a></td>
+                            <td>{{ extension.display_name }}</td>
+                            <td>{% if extension.is_active %}<span class="badge included">Active agent</span>{% else %}<span class="badge excluded">Inactive</span>{% endif %}</td>
+                            <td>{% if not extension.is_active %}<span class="badge excluded">Inactive</span>{% elif not asterisk_available %}<span class="badge neutral">Unavailable</span>{% elif extension.extension_number in registered_numbers %}<span class="badge registered">Registered</span>{% else %}<span class="badge excluded">Unregistered</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}</tbody>
+                </table></div>
+            {% else %}
+                <p class="empty-state">No extensions are assigned to this department yet. Its queue has no agents.</p>
+            {% endif %}
+        </section>
+
+        <section class="card history-card">
+            <div class="section-heading"><div><h2>Department call history</h2><p>The latest 25 calls to or from extensions assigned to {{ department.name }}.</p></div><a href="{% url 'call_history' %}">Open full call history</a></div>
+            {% if recent_calls %}
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Time</th><th>From</th><th>To</th><th>Status</th><th>Duration</th></tr></thead>
+                    <tbody>{% for call in recent_calls %}<tr><td>{{ call.calldate|date:"M j, Y · H:i" }}</td><td>{{ call.src|default:"—" }}</td><td>{{ call.dst|default:"—" }}</td><td>{{ call.disposition|default:"Unknown" }}</td><td>{{ call.billsec }} sec</td></tr>{% endfor %}</tbody>
+                </table></div>
+            {% else %}
+                <p class="empty-state">No call records are available for this department yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

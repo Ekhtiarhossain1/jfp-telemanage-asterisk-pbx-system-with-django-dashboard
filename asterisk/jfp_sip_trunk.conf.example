@@ -1,0 +1,54 @@
+; Future SIP trunk template for JFP TeleManage.
+; DO NOT copy this into /etc/asterisk or add its include to pjsip.conf until a
+; provider supplies the exact SIP domain, DID, username, password, and allowed
+; signalling IP/CIDR. Replace every ALL_CAPS placeholder first.
+;
+; Once populated, install it as /etc/asterisk/jfp_sip_trunk.conf and add this
+; line to /etc/asterisk/pjsip.conf below the transport and generated extension
+; include:
+; #include jfp_sip_trunk.conf
+
+[jfp-sip-trunk]
+type=endpoint
+transport=transport-udp
+context=jfp-external
+disallow=all
+allow=ulaw,alaw,g722
+aors=jfp-sip-trunk
+outbound_auth=jfp-sip-trunk-auth
+from_domain=SIP_PROVIDER_DOMAIN
+from_user=PUBLIC_DID_OR_PROVIDER_USERNAME
+direct_media=no
+force_rport=yes
+rewrite_contact=yes
+rtp_symmetric=yes
+dtmf_mode=rfc4733
+
+[jfp-sip-trunk-auth]
+type=auth
+auth_type=userpass
+username=PROVIDER_USERNAME
+password=PROVIDER_PASSWORD
+
+[jfp-sip-trunk]
+type=aor
+contact=sip:SIP_PROVIDER_DOMAIN
+
+; Register only if the provider requires registration. Some providers use
+; IP-based authentication instead; in that case omit this entire section.
+[jfp-sip-trunk-registration]
+type=registration
+outbound_auth=jfp-sip-trunk-auth
+server_uri=sip:SIP_PROVIDER_DOMAIN
+client_uri=sip:PUBLIC_DID_OR_PROVIDER_USERNAME@SIP_PROVIDER_DOMAIN
+retry_interval=60
+fatal_retry_interval=600
+line=yes
+endpoint=jfp-sip-trunk
+
+; Restrict inbound trunk calls to the provider's published signalling IP/CIDR.
+; Do not use 0.0.0.0/0 here.
+[jfp-sip-trunk-identify]
+type=identify
+endpoint=jfp-sip-trunk
+match=PROVIDER_SIGNALING_IP_OR_CIDR

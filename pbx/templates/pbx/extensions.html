@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extensions | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/extensions.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar">
+        <div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>Extensions</h1></div>
+        <a class="back-link" href="{% url 'dashboard' %}">← Dashboard</a>
+    </header>
+    <main class="page-content">
+        <section class="heading-row">
+            <div><p class="eyebrow">PJSIP EXTENSION MANAGEMENT</p><h2>Manage extensions</h2></div>
+            <a class="primary-action" href="{% url 'extension_create' %}">+ Add Extension</a>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        {% endif %}
+
+        <section class="filter-panel">
+            <form method="get">
+                <input type="search" name="q" value="{{ filters.q }}" placeholder="Search extension or name">
+                <select name="department">
+                    <option value="">All departments</option>
+                    {% for department in departments %}
+                        <option value="{{ department.id }}" {% if filters.department == department.id|stringformat:'s' %}selected{% endif %}>{{ department.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Search</button>
+                <a href="{% url 'extension_list' %}">Clear</a>
+            </form>
+        </section>
+
+        <section class="list-panel">
+            {% if extensions %}
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Number</th><th>Name</th><th>Department</th><th>Status</th><th>Last Updated</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    {% for extension in extensions %}
+                        <tr>
+                            <td class="number"><a href="{% url 'extension_detail' extension.pk %}">{{ extension.extension_number }}</a></td>
+                            <td><a class="extension-name" href="{% url 'extension_detail' extension.pk %}">{{ extension.display_name }}</a></td>
+                            <td>{{ extension.department|default:"Unassigned" }}</td>
+                            <td><span class="status {% if extension.is_active %}active{% else %}inactive{% endif %}">{% if extension.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                            <td>{{ extension.updated_at|date:"M j, Y · H:i" }}</td>
+                            <td class="actions"><a href="{% url 'extension_edit' extension.pk %}">Edit</a><form method="post" action="{% url 'extension_delete' extension.pk %}" onsubmit="return confirm('Delete extension {{ extension.extension_number }}? This will also remove it from Asterisk.');">{% csrf_token %}<button type="submit">Delete</button></form></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+            {% else %}
+                <div class="empty-state"><strong>No extensions found.</strong><p>Create your first extension or clear the filters.</p></div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

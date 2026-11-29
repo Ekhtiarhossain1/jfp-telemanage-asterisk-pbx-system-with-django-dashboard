@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVR &amp; Queues | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/ivr_queues.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>IVR &amp; Queue Management</h1></div><a href="{% url 'dashboard' %}">← Dashboard</a></header>
+    <main class="page-content">
+        <section class="heading"><p class="eyebrow">CALL ROUTING</p><h2>IVR and department queue management</h2><p></p></section>
+        {% if messages %}{% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}{% endif %}
+        <section class="panel system-panel">
+            <div class="section-heading"><div><h2>System IVR routes</h2></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Number</th><th>Route</th><th>Destination</th><th>Purpose</th></tr></thead><tbody>{% for route in system_routes %}<tr><td><strong>{{ route.number }}</strong></td><td>{{ route.name }}</td><td><code>{{ route.destination }}</code></td><td>{{ route.description }}</td></tr>{% endfor %}</tbody></table></div>
+            <div class="ivr-options"><h3>Main IVR menu: dial 7000</h3>{% if ivr_departments %}<div class="option-grid">{% for department in ivr_departments %}<div><strong>Press {{ department.ivr_option }}</strong><span>{{ department.name }} → <code>jfp-{{ department.name|lower|slugify }}</code></span></div>{% endfor %}</div>{% else %}<p class="help">No department menu options are enabled yet.</p>{% endif %}</div>
+        </section>
+        <section class="section-heading department-heading"><div><p class="eyebrow">DEPARTMENT QUEUE ACCESS</p><h2>Direct department queue numbers</h2></div></section>
+        <section class="panel">
+            {% if departments %}<div class="table-wrap"><table>
+                <thead><tr><th>Department</th><th>Extension range</th><th>IVR digit</th><th>Queue access</th><th>Generated queue</th><th>Assigned extensions</th><th></th></tr></thead>
+                <tbody>{% for department in departments %}<tr>
+                    <td><a href="{% url 'department_detail' department.pk %}">{{ department.name }}</a></td>
+                    <td>{{ department.extension_prefix|default:"Not set" }}</td><td>{% if department.ivr_option %}<strong>{{ department.ivr_option }}</strong>{% else %}<span class="disabled">Disabled</span>{% endif %}</td>
+                    <td>{% if department.queue_extension %}<strong>{{ department.queue_extension }}</strong>{% else %}<span class="disabled">Disabled</span>{% endif %}</td>
+                    <td><code>jfp-{{ department.name|lower|slugify }}</code></td>
+                    <td>{{ department.extension_set.all|length }}</td>
+                    <td><a class="edit" href="{% url 'ivr_queue_edit' department.pk %}">Change</a></td>
+                </tr>{% endfor %}</tbody>
+            </table></div>{% else %}<p class="empty">Create a department before configuring its queue access.</p>{% endif %}
+        </section>
+    </main>
+</body>
+</html>

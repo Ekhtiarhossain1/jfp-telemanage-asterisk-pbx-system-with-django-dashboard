@@ -1,0 +1,39 @@
+/* Shared readability adjustments for every JFP TeleManage page. */
+body {
+    font-size: 17px;
+}
+
+.topbar {
+    min-height: 102px;
+    padding-top: 22px;
+    padding-bottom: 22px;
+}
+
+h1 { font-size: 1.75rem !important; }
+h2 { font-size: 1.3rem; }
+
+button,
+input,
+select,
+textarea {
+    font-size: 1rem;
+}
+
+table { font-size: 1rem; }
+th, td { padding-top: 15px; padding-bottom: 15px; }
+
+.panel,
+.card,
+.filter-panel,
+.history-panel,
+.endpoint-panel,
+.form-card {
+    padding: 28px;
+}
+
+.topbar a,
+.back-link,
+.admin-link {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}

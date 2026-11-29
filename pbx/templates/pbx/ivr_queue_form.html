@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Access | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/ivr_queues.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>Queue Access</h1></div><a href="{% url 'ivr_queue_list' %}">← IVR &amp; Queues</a></header>
+    <main class="page-content narrow">
+        <section class="heading"><p class="eyebrow">{{ department.name|upper }}</p><h2>Change IVR and queue access</h2><p>Configure the main-IVR keypad digit and/or direct queue number for <code>jfp-{{ department.name|lower|slugify }}</code>.</p></section>
+        <form method="post" class="panel form-panel">{% csrf_token %}
+            <label for="{{ form.queue_extension.id_for_label }}">Queue access number</label>
+            {{ form.queue_extension }}
+            {% for error in form.queue_extension.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            <p class="help">Use a unique four-digit number. Leave it blank to disable direct queue access for this department.</p>
+            <label for="{{ form.ivr_option.id_for_label }}">Main IVR keypad digit</label>
+            {{ form.ivr_option }}
+            {% for error in form.ivr_option.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            <p class="help">Use one unique digit from 0 to 9. A caller at 7000 presses this digit to enter this department queue. Leave it blank to disable the menu option.</p>
+            <button type="submit">Save IVR &amp; queue access</button>
+        </form>
+    </main>
+</body>
+</html>

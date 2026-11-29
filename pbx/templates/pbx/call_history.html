@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call History | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/call_history.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;">
+            <h1>Call History</h1>
+        </div>
+        <a class="back-link" href="{% url 'dashboard' %}">← Dashboard</a>
+    </header>
+
+    <main class="page-content">
+        <section class="heading">
+            <div>
+                <p class="eyebrow">ASTERISK CDR RECORDS</p>
+                <h2>Call activity</h2>
+                <p>{{ call_count }} call record{{ call_count|pluralize }} found.</p>
+            </div>
+        </section>
+
+        <section class="filter-panel">
+            <form method="get">
+                <label>From
+                    <input type="text" name="source" value="{{ filters.source }}" placeholder="e.g. 1001">
+                </label>
+                <label>To
+                    <input type="text" name="destination" value="{{ filters.destination }}" placeholder="e.g. 1002">
+                </label>
+                <label>Status
+                    <select name="disposition">
+                        <option value="">All statuses</option>
+                        {% for item in dispositions %}
+                            <option value="{{ item }}" {% if filters.disposition == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Date
+                    <input type="date" name="date" value="{{ filters.date }}">
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Apply Filters</button>
+                    <a href="{% url 'call_history' %}">Clear</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="history-panel">
+            {% if page_obj.object_list %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Date & Time</th><th>From</th><th>To</th><th>Context</th><th>Status</th><th>Ring Time</th><th>Talk Time</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for call in page_obj %}
+                                <tr>
+                                    <td>{{ call.calldate|date:"M j, Y · H:i:s" }}</td>
+                                    <td>{{ call.src|default:"—" }}</td>
+                                    <td>{{ call.dst|default:"—" }}</td>
+                                    <td>{{ call.dcontext|default:"—" }}</td>
+                                    <td><span class="status {{ call.disposition|lower|cut:' ' }}">{{ call.disposition|default:"Unknown" }}</span></td>
+                                    <td>{{ call.duration }} sec</td>
+                                    <td>{{ call.billsec }} sec</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if page_obj.paginator.num_pages > 1 %}
+                    <nav class="pagination" aria-label="Call history pages">
+                        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&source={{ filters.source }}&destination={{ filters.destination }}&disposition={{ filters.disposition }}&date={{ filters.date }}">← Previous</a>{% endif %}
+                        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&source={{ filters.source }}&destination={{ filters.destination }}&disposition={{ filters.disposition }}&date={{ filters.date }}">Next →</a>{% endif %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="empty-state"><strong>No call records match these filters.</strong><p>Make a test call or clear the filters to view available records.</p></div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

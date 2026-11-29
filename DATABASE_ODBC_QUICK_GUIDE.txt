@@ -1,0 +1,156 @@
+JFP DATABASE AND ODBC QUICK GUIDE
+==================================
+
+This is a short reference for checking the MySQL database, Django tables,
+Asterisk CDR records, and the ODBC connection used by Asterisk.
+
+
+1. DATABASE DETAILS
+-------------------
+
+Database name: asteriskcdr
+Database user: asteriskuser
+Database password: changeme_cdr
+Database server: localhost
+MySQL socket: /var/run/mysqld/mysqld.sock
+
+The Django database settings are in:
+    jfp_dashboard/settings.py
+
+Asterisk's ODBC connection settings are in:
+    /etc/asterisk/res_odbc.conf
+    /etc/odbc.ini
+
+
+2. OPEN MYSQL
+-------------
+
+If the MySQL root password login fails on Ubuntu, use socket authentication:
+
+    sudo mysql
+
+Then show databases and users:
+
+    SHOW DATABASES;
+    SELECT user, host FROM mysql.user;
+    EXIT;
+
+To open the project database as the application user:
+
+    mysql -u asteriskuser -p asteriskcdr
+
+Enter the database user's password when prompted. The current project
+password is changeme_cdr. Do not commit or publicly share this file.
+
+
+3. USEFUL MYSQL COMMANDS
+------------------------
+
+Run these after entering the asteriskcdr database:
+
+    SHOW TABLES;
+    DESCRIBE cdr;
+    SELECT * FROM cdr ORDER BY calldate DESC LIMIT 10;
+    SELECT disposition, COUNT(*) FROM cdr GROUP BY disposition;
+    SELECT src, dst, disposition, duration, billsec, calldate
+      FROM cdr ORDER BY calldate DESC LIMIT 10;
+
+The cdr table is written by Asterisk. Django reads it for call-history and
+dashboard displays. It is not normally edited from the website.
+
+To inspect Django tables, use SHOW TABLES and DESCRIBE. Typical tables include
+pbx_extension, pbx_department, pbx_clientprofile, and auth_user. Exact names
+can be checked with:
+
+    SHOW TABLES LIKE 'pbx%';
+
+
+4. CHECK DJANGO DATABASE ACCESS
+-------------------------------
+
+From the project directory:
+
+    python manage.py check
+    python manage.py showmigrations
+
+If Django can connect correctly, both commands should complete without a
+database connection error. The Django shell can inspect records:
+
+    python manage.py shell
+
+Then, for example:
+
+    from pbx.models import Extension, Department
+    Extension.objects.all()
+    Department.objects.all()
+    exit()
+
+
+5. CHECK ODBC CONFIGURATION
+---------------------------
+
+ODBC driver registry:
+    /etc/odbcinst.ini
+
+ODBC data-source name (DSN):
+    /etc/odbc.ini
+
+Asterisk ODBC credentials and connection name:
+    /etc/asterisk/res_odbc.conf
+
+Show ODBC installation information:
+
+    odbcinst -j
+    odbcinst -q -d
+    odbcinst -q -s
+
+Test the DSN directly. This asks for the asteriskuser password:
+
+    isql -v asterisk-connector asteriskuser
+
+At the SQL prompt, try:
+
+    SELECT COUNT(*) FROM cdr;
+    quit
+
+If isql says the driver cannot be found, check that the DRIVER path in
+/etc/odbcinst.ini points to the installed MySQL ODBC .so library.
+
+
+6. CHECK ASTERISK'S ODBC CONNECTION
+------------------------------------
+
+Run:
+
+    sudo asterisk -rx "odbc show"
+    sudo asterisk -rx "odbc show asterisk-connector"
+    sudo asterisk -rx "cdr show status"
+
+The connection should be available/connected. If it is not, inspect:
+
+    sudo tail -f /var/log/asterisk/messages.log
+
+After changing res_odbc.conf or cdr_adaptive_odbc.conf, restart Asterisk:
+
+    sudo systemctl restart asterisk
+
+
+7. QUICK CDR TEST
+-----------------
+
+1. Make a test call between two registered extensions.
+2. Wait a few seconds for the call to finish.
+3. Query the newest row:
+
+    mysql -u asteriskuser -p asteriskcdr \
+      -e "SELECT calldate,src,dst,disposition,duration,billsec FROM cdr ORDER BY calldate DESC LIMIT 1;"
+
+If a row appears, Asterisk is writing CDR data to MySQL through ODBC.
+
+
+8. IMPORTANT FILE OWNERSHIP
+----------------------------
+
+Database-managed data should be changed through Django. Do not manually edit
+generated Asterisk files to fix extension or queue data. ODBC files are system
+configuration files and normally require sudo to edit.

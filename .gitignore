@@ -1,0 +1,27 @@
+# Python and Django build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+*.log
+
+# Virtual environments and local environment configuration
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Local settings backups may contain credentials
+jfp_dashboard/settings.py.save
+
+# Django generated files
+staticfiles/
+media/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

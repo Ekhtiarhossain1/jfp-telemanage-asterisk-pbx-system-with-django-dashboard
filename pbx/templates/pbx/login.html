@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/login.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <main class="login-card">
+        <img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:200px;height:auto;max-height:60px;object-fit:contain;object-position:left center;">
+        <h1>Welcome back</h1>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+                <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>
+            {% endfor %}
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>

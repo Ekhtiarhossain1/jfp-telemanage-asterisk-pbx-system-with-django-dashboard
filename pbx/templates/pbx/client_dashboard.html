@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Phone Service | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/client_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>My Phone Service</h1></div><a href="{% url 'logout' %}">Log out</a></header>
+    <main class="page-content">
+        <section class="welcome"><p class="eyebrow">CLIENT PORTAL</p><h2>Hello, {{ request.user.get_full_name|default:request.user.get_username }}</h2><p>{% if profile.shop_name %}{{ profile.shop_name }}{% else %}Your JFP phone service overview{% endif %}</p></section>
+        {% if extension %}
+            <section class="card"><p class="label">ASSIGNED EXTENSION</p><strong>{{ extension.extension_number }}</strong><h3>{{ extension.display_name }}</h3><p>Department: {{ extension.department|default:"Not assigned" }}</p><span class="status {% if extension.is_active %}active{% endif %}">{% if extension.is_active %}Active{% else %}Inactive{% endif %}</span></section>
+            <section class="card"><h3>Recent calls</h3>{% if recent_calls %}<div class="table-wrap"><table><thead><tr><th>Time</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody>{% for call in recent_calls %}<tr><td>{{ call.calldate|date:"M j, H:i" }}</td><td>{{ call.src }}</td><td>{{ call.dst }}</td><td>{{ call.disposition }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>No calls are available for this extension yet.</p>{% endif %}</section>
+        {% else %}
+            <section class="card"><h3>Your extension is being prepared</h3><p>An administrator has not assigned a phone extension to this account yet. Please contact JFP management for help.</p></section>
+        {% endif %}
+    </main>
+</body>
+</html>

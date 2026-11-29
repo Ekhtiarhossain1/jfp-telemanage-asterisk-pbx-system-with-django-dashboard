@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Call Details | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/client_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>My Call Details</h1></div><div class="header-actions"><a href="{% url 'client_dashboard' %}">← My Phone Service</a><a href="{% url 'logout' %}">Log out</a></div></header>
+    <main class="page-content">
+        <section class="welcome"><p class="eyebrow">EXTENSION {{ extension.extension_number }}</p><h2>Full call history</h2><p>Only calls to or from your assigned extension are shown.</p></section>
+        <section class="card"><h3>Call records</h3>
+            {% if page_obj.object_list %}
+                <div class="table-wrap"><table><thead><tr><th>Time</th><th>Direction</th><th>From</th><th>To</th><th>Status</th><th>Duration</th></tr></thead><tbody>{% for call in page_obj %}<tr><td>{{ call.calldate|date:"M j, Y · H:i" }}</td><td>{% if call.dst == extension.extension_number %}Incoming{% else %}Outgoing{% endif %}</td><td>{{ call.src|default:"—" }}</td><td>{{ call.dst|default:"—" }}</td><td>{{ call.disposition|default:"Unknown" }}</td><td>{{ call.billsec }} sec</td></tr>{% endfor %}</tbody></table></div>
+                {% if page_obj.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Call history pages">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Previous</a>{% else %}<span class="disabled-page">← Previous</span>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next →</a>{% else %}<span class="disabled-page">Next →</span>{% endif %}</nav>{% endif %}
+            {% else %}<p>No calls are available for this extension yet.</p>{% endif %}
+        </section>
+    </main>
+</body>
+</html>

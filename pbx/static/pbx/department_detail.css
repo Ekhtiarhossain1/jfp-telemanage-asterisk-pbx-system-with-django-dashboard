@@ -1,0 +1,268 @@
+:root {
+    --ink: #172136;
+    --muted: #667085;
+    --surface: #fff;
+    --canvas: #f4f7fb;
+    --line: #e4e9f2;
+    --blue: #1769e0
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif
+}
+
+h1,
+h2,
+p {
+    margin: 0
+}
+
+.topbar {
+    min-height: 94px;
+    padding: 20px max(5vw, 28px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    background: #102a56;
+    color: #fff
+}
+
+.eyebrow {
+    color: #87b8ff;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em
+}
+
+h1 {
+    margin-top: 4px;
+    font-size: 1.65rem
+}
+
+.topbar a {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 1px solid #7896c7;
+    border-radius: 7px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none
+}
+
+.topbar a:hover {
+    background: #234575
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px
+}
+
+.page-content {
+    width: min(1100px, 90%);
+    margin: 36px auto 60px
+}
+
+.summary-card,
+.stats-grid article,
+.card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgb(19 42 79 / 4%)
+}
+
+.summary-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 28px
+}
+
+.summary-card h2 {
+    margin: 8px 0;
+    font-size: 2rem
+}
+
+.summary-card p:last-child,
+.section-heading p,
+.empty-state {
+    color: var(--muted)
+}
+
+.primary-action {
+    padding: 12px 15px;
+    border-radius: 6px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap
+}
+
+.primary-action:hover {
+    background: #0d57c4
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-top: 18px
+}
+
+.stats-grid article {
+    min-height: 108px;
+    padding: 18px
+}
+
+.stats-grid p {
+    color: var(--muted);
+    font-size: .82rem
+}
+
+.stats-grid strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 1.18rem;
+    word-break: break-word
+}
+
+.card {
+    margin-top: 18px;
+    padding: 23px
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 18px
+}
+
+.section-heading h2 {
+    margin-bottom: 5px;
+    font-size: 1.2rem
+}
+
+.section-heading a,
+table a {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none
+}
+
+.section-heading a:hover,
+table a:hover {
+    text-decoration: underline
+}
+
+code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #eef2f7;
+    color: #36445e
+}
+
+.queue-status,
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 700
+}
+
+.queue-status {
+    background: #eef2f7;
+    color: #455468
+}
+
+.queue-status.available,
+.badge.registered,
+.badge.included {
+    background: #e8f7ee;
+    color: #226b47
+}
+
+.badge.excluded {
+    background: #fff1df;
+    color: #9a4c00
+}
+
+.badge.neutral {
+    background: #eef2f7;
+    color: #455468
+}
+
+.table-wrap {
+    overflow-x: auto
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .89rem
+}
+
+th,
+td {
+    padding: 13px 9px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap
+}
+
+th {
+    color: var(--muted);
+    font-size: .74rem;
+    letter-spacing: .04em;
+    text-transform: uppercase
+}
+
+.history-card {
+    margin-top: 18px
+}
+
+.empty-state {
+    padding: 23px 0
+}
+
+@media(max-width:1050px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr)
+    }
+}
+
+@media(max-width:650px) {
+
+    .topbar,
+    .summary-card,
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column
+    }
+
+    .header-actions {
+        flex-wrap: wrap
+    }
+
+    .page-content {
+        width: min(94%, 1100px);
+        margin-top: 25px
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr)
+    }
+}

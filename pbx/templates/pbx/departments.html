@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/departments.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>Departments</h1></div><a class="back-link" href="{% url 'dashboard' %}">← Dashboard</a></header>
+    <main class="page-content">
+        <section class="heading-row"><div><p class="eyebrow">DEPARTMENT STRUCTURE</p><h2>Manage departments</h2></div><a class="primary-action" href="{% url 'department_create' %}">+ Add Department</a></section>
+        {% if messages %}{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+        <section class="filter-panel"><form method="get"><input type="search" name="q" value="{{ search_query }}" placeholder="Search department or range"><button type="submit">Search</button><a href="{% url 'department_list' %}">Clear</a></form></section>
+        <section class="list-panel">
+            {% if departments %}
+                <div class="table-wrap"><table><thead><tr><th>Department</th><th>Extension Range</th><th>Extensions</th><th>Actions</th></tr></thead><tbody>
+                {% for department in departments %}
+                    <tr><td class="name"><a href="{% url 'department_detail' department.pk %}">{{ department.name }}</a></td><td>{{ department.extension_prefix|default:"Not set" }}</td><td>{{ department.extension_set.count }}</td><td class="actions"><a href="{% url 'department_edit' department.pk %}">Edit</a><form method="post" action="{% url 'department_delete' department.pk %}" onsubmit="return confirm('Delete {{ department.name }}? Its extensions will remain but become unassigned.');">{% csrf_token %}<button type="submit">Delete</button></form></td></tr>
+                {% endfor %}
+                </tbody></table></div>
+            {% else %}
+                <div class="empty-state"><strong>No departments found.</strong><p>Create a department or clear the search.</p></div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Status | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/system_status.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>System Status</h1></div><a class="back-link" href="{% url 'dashboard' %}">← Dashboard</a></header>
+    <main class="page-content">
+        <section class="heading"><div><p class="eyebrow">PBX HEALTH OVERVIEW</p><h2>Current system availability</h2></div><a class="refresh" href="{% url 'system_status' %}">↻ Refresh</a></section>
+        <section class="status-cards">
+            <article class="status-card {% if asterisk_available %}healthy{% else %}problem{% endif %}"><span class="indicator"></span><p>Asterisk PJSIP</p><strong>{% if asterisk_available %}Available{% else %}Unavailable{% endif %}</strong><small>PBX command connection</small></article>
+            <article class="status-card {% if database_available %}healthy{% else %}problem{% endif %}"><span class="indicator"></span><p>MySQL Database</p><strong>{% if database_available %}Connected{% else %}Unavailable{% endif %}</strong><small>Asterisk CDR and management data</small></article>
+            <article class="status-card neutral"><p>PBX LAN Address</p><strong class="ip-address">{{ pbx_ip }}</strong><small>Use this address for local SIP clients</small></article>
+            <article class="status-card neutral"><p>Active Configured Endpoints</p><strong>{{ active_endpoint_count }}</strong><small>Enabled in JFP TeleManage</small></article>
+        </section>
+        <section class="endpoint-panel"><div class="panel-heading"><h2>PJSIP Endpoints</h2><p>Registration status reported by Asterisk for active extensions.</p></div>
+            {% if endpoint_rows %}
+                <div class="table-wrap"><table><thead><tr><th>Extension</th><th>Display Name</th><th>Asterisk State</th></tr></thead><tbody>
+                {% for endpoint in endpoint_rows %}<tr><td class="number">{{ endpoint.number }}</td><td>{{ endpoint.name }}</td><td><span class="state {{ endpoint.state|lower|cut:' ' }}">{{ endpoint.state }}</span></td></tr>{% endfor %}
+                </tbody></table></div>
+            {% else %}<div class="empty-state"><strong>No active extensions exist yet.</strong><p>Create an active extension to see its PJSIP status here.</p></div>{% endif %}
+        </section>
+    </main>
+</body>
+</html>

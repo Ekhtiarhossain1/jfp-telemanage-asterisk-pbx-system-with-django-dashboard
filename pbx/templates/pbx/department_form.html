@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | JFP TeleManage</title>
+    <link rel="stylesheet" href="{% static 'pbx/department_form.css' %}">
+    <link rel="stylesheet" href="{% static 'pbx/global_ui.css' %}?v=20260923-1">
+</head>
+<body>
+    <header class="topbar"><div><img src="{% static 'pbx/main_logo.png' %}" alt="Jamuna Future Park" style="display:block;width:170px;height:auto;max-height:52px;object-fit:contain;object-position:left center;"><h1>{{ page_title }}</h1></div><a class="back-link" href="{% url 'department_list' %}">Departments</a></header>
+    <main class="page-content"><section class="form-panel"><p class="eyebrow">DEPARTMENT DETAILS</p><h2>{{ page_title }}</h2><p class="intro">The extension range is a label used to organize JFP extensions, for example <strong>1100s</strong> for Info Desk.</p>
+        <form method="post" novalidate>{% csrf_token %}
+        {% for field in form %}<div class="field {% if field.errors %}has-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span>*</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+        <div class="form-actions"><a href="{% url 'department_list' %}">Cancel</a><button type="submit">{{ submit_label }}</button></div></form>
+    </section></main>
+</body>
+</html>
